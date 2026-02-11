@@ -1,0 +1,635 @@
+<UserControl x:Class="MEDC_HR_SCHEDULED_EVALUATION_SYSTEM.Views.UserControls.EvaluationTrackerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:helpers="clr-namespace:MEDC_HR_SCHEDULED_EVALUATION_SYSTEM.Helpers"
+             mc:Ignorable="d" 
+             d:DesignHeight="800" d:DesignWidth="1400"
+             Background="#F5F7FA">
+
+    <UserControl.Resources>
+        <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <helpers:StringToColorBrushConverter x:Key="StringToColorBrushConverter"/>
+    </UserControl.Resources>
+
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Company Logo -->
+            <Image Source="/Assets/Images/MEDC LOGO.png" 
+                   Width="80" Height="80" 
+                   Margin="0,0,20,0" VerticalAlignment="Center"/>
+            
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="Employee Evaluation Tracker" 
+                           FontSize="36" FontWeight="Bold" Foreground="#1B5E20" FontStyle="Italic"/>
+                <TextBlock Text="{Binding CurrentDateDisplay}" 
+                           FontSize="16" Foreground="#444" Margin="0,6,0,0"/>
+            </StackPanel>
+            
+            <!-- Action Buttons: Export / Add -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Right">
+                <!-- Export to Excel -->
+                <Button Command="{Binding ExportToExcelCommand}"
+                        Background="#2E7D32" Foreground="White" BorderBrush="#2E7D32"
+                        Width="56" Height="56" ToolTip="Export to Excel" Margin="0,0,10,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFloatingActionMiniButton}">
+                            <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp4"/>
+                        </Style>
+                    </Button.Style>
+                    <materialDesign:PackIcon Kind="FileDownload" Width="28" Height="28"/>
+                </Button>
+
+                <!-- Add Employee -->
+                <Button Command="{Binding OpenAddDialogCommand}"
+                        Background="#1B5E20" Foreground="White" BorderBrush="#1B5E20"
+                        Width="56" Height="56" ToolTip="Add Employee">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFloatingActionMiniButton}">
+                            <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp4"/>
+                        </Style>
+                    </Button.Style>
+                    <materialDesign:PackIcon Kind="Plus" Width="28" Height="28"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Search and Filter Bar -->
+        <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="16" Margin="0,0,0,20">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.08"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                
+                <Grid>
+                    <materialDesign:PackIcon Kind="Magnify" VerticalAlignment="Center" 
+                                             Foreground="#999" Margin="8,0,0,0"/>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             materialDesign:HintAssist.Hint="Search employee across all branches..."
+                             materialDesign:TextFieldAssist.DecorationVisibility="Hidden"
+                             BorderThickness="0" Padding="36,10,10,10" FontSize="16"
+                             VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- Indicator when search shows results across all branches -->
+                <TextBlock Grid.Column="0" Text="🔍 Showing results from all branches"
+                           FontSize="11" Foreground="#1B5E20" FontWeight="SemiBold"
+                           VerticalAlignment="Bottom" Margin="10,-2,0,0"
+                           Visibility="{Binding IsSearchingAcrossBranches, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0">
+                    <TextBlock Text="Filter" FontSize="11" Foreground="#888" 
+                               VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox ItemsSource="{Binding FilterOptions}"
+                              SelectedItem="{Binding SelectedFilter}"
+                              AutomationProperties.Name="Filter"
+                              Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                              Width="100" Height="36" Padding="8,0"/>
+                </StackPanel>
+                
+                <Button Grid.Column="2" 
+                        Command="{Binding RefreshDataCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        BorderBrush="#1B5E20" Foreground="#1B5E20"
+                        Height="36" Padding="16,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Branch Toggle Tabs -->
+        <Border Grid.Row="2" Background="White" CornerRadius="8" Padding="8" Margin="0,0,0,20">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.08"/>
+            </Border.Effect>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <!-- ADMIN HQ Tab -->
+                <Button Command="{Binding SelectAdminHQCommand}"
+                        Margin="4" Width="180" Height="44">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+                            <Setter Property="Background" Value="#E8F5E9"/>
+                            <Setter Property="Foreground" Value="#1B5E20"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAdminHQSelected}" Value="True">
+                                    <Setter Property="Background" Value="#1B5E20"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="OfficeBuildingMarker" Width="22" Height="22" 
+                                                 VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="ADMIN HQ" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                
+                <!-- ADMIN BRANCH Tab -->
+                <Button Command="{Binding SelectAdminBranchCommand}"
+                        Margin="4" Width="180" Height="44">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+                            <Setter Property="Background" Value="#E8F5E9"/>
+                            <Setter Property="Foreground" Value="#1B5E20"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsAdminBranchSelected}" Value="True">
+                                    <Setter Property="Background" Value="#1B5E20"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="MapMarkerMultiple" Width="22" Height="22" 
+                                                 VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="ADMIN BRANCH" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Employee List by Department -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding DepartmentSections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="White" CornerRadius="8" Margin="0,0,0,20" Padding="0">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.08"/>
+                            </Border.Effect>
+                            <StackPanel>
+                                <!-- Department Header -->
+                                <Border Background="#1B5E20" CornerRadius="8,8,0,0" Padding="16,12">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Domain" Foreground="White" 
+                                                                 VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="White">
+                                            <Run Text="{Binding DepartmentName}"/>
+                                            <Run Text=" ( "/><Run Text="{Binding Employees.Count, Mode=OneWay}"/><Run Text=" employees)"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <!-- Table Header -->
+                                <Grid Background="#FAFAFA" Height="40">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="2.2*"/>
+                                        <ColumnDefinition Width="180"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="EMPLOYEE NAME" Grid.Column="0" 
+                                               FontSize="13" FontWeight="Bold" Foreground="#444"
+                                               VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                    <TextBlock Text="DATE HIRED" Grid.Column="1" 
+                                               FontSize="13" FontWeight="Bold" Foreground="#444"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="1ST EVALUATION" Grid.Column="2" 
+                                               FontSize="13" FontWeight="Bold" Foreground="#444"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="2ND EVALUATION" Grid.Column="3" 
+                                               FontSize="13" FontWeight="Bold" Foreground="#444"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="STATUS" Grid.Column="4" 
+                                               FontSize="13" FontWeight="Bold" Foreground="#444"
+                                               VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                    <TextBlock Text="ACTION" Grid.Column="5" 
+                                               FontSize="13" FontWeight="Bold" Foreground="#444"
+                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                </Grid>
+                                
+                                <!-- Employee Rows -->
+                                <ItemsControl ItemsSource="{Binding Employees}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#EEE" BorderThickness="0,0,0,1">
+                                                <Grid Height="60">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="2*"/>
+                                                        <ColumnDefinition Width="1.2*"/>
+                                                        <ColumnDefinition Width="1.2*"/>
+                                                        <ColumnDefinition Width="1.2*"/>
+                                                        <ColumnDefinition Width="2.2*"/>
+                                                        <ColumnDefinition Width="180"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    
+                                                    <!-- Employee Name -->
+                                                    <TextBlock Text="{Binding EmployeeName}" Grid.Column="0"
+                                                               FontSize="16" FontWeight="Medium" Foreground="#222"
+                                                               VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                                    
+                                                    <!-- Date Hired -->
+                                                    <TextBlock Text="{Binding DateHired, StringFormat='{}{0:MMM d, yyyy}'}" 
+                                                               Grid.Column="1"
+                                                               FontSize="15" Foreground="#333"
+                                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                    
+                                                    <!-- 1st Evaluation Date -->
+                                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" 
+                                                               HorizontalAlignment="Center" FontSize="15">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#999"/>
+                                                                <Setter Property="Text" Value="{Binding FirstEvalDueDate, StringFormat='{}{0:MMM d, yyyy}'}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsFirstEvalCompleted}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#1B5E20"/>
+                                                                        <Setter Property="Text" Value="{Binding FirstEvalCompletedDisplay}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    
+                                                    <!-- 2nd Evaluation Date -->
+                                                    <TextBlock Grid.Column="3" VerticalAlignment="Center" 
+                                                               HorizontalAlignment="Center" FontSize="15">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="#999"/>
+                                                                <Setter Property="Text" Value="{Binding SecondEvalDueDate, StringFormat='{}{0:MMM d, yyyy}'}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSecondEvalCompleted}" Value="True">
+                                                                        <Setter Property="Foreground" Value="#1B5E20"/>
+                                                                        <Setter Property="Text" Value="{Binding SecondEvalCompletedDisplay}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    
+                                                    <!-- Status -->
+                                                    <StackPanel Grid.Column="4" Orientation="Horizontal" 
+                                                                VerticalAlignment="Center" Margin="20,0,0,0">
+                                                        <Ellipse Width="10" Height="10" Margin="0,0,10,0"
+                                                                 Fill="{Binding StatusColor, Converter={StaticResource StringToColorBrushConverter}}"/>
+                                                        <TextBlock Text="{Binding StatusText}" FontSize="15" FontWeight="Medium"
+                                                                   Foreground="{Binding StatusColor, Converter={StaticResource StringToColorBrushConverter}}"/>
+                                                    </StackPanel>
+                                                    
+                                                    <!-- Action Buttons -->
+                                                    <StackPanel Grid.Column="5" Orientation="Horizontal" 
+                                                                VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <!-- Mark Done Button -->
+                                                        <Button Command="{Binding DataContext.MarkEvaluationDoneCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Visibility="{Binding CanMarkDone, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                BorderBrush="#1B5E20" Foreground="#1B5E20"
+                                                                Height="36" Padding="14,0" Margin="0,0,8,0">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <materialDesign:PackIcon Kind="Check" Width="18" Height="18" 
+                                                                                         VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                <TextBlock Text="Done" FontSize="14" VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        
+                                                        <!-- Delete Button -->
+                                                        <Button Command="{Binding DataContext.DeleteEmployeeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                                                BorderBrush="#F44336" Foreground="#F44336"
+                                                                Height="36" Padding="10,0" ToolTip="Delete Employee">
+                                                            <materialDesign:PackIcon Kind="Delete" Width="20" Height="20"/>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Add Employee Dialog -->
+        <materialDesign:DialogHost IsOpen="{Binding IsAddDialogOpen}" CloseOnClickAway="False">
+            <materialDesign:DialogHost.DialogContent>
+                <Border Background="White" CornerRadius="12" Padding="32" MinWidth="500">
+                    <StackPanel>
+                        <TextBlock Text="Add New Employee" FontSize="24" FontWeight="SemiBold" 
+                                   Foreground="#333" Margin="0,0,0,20"/>
+                        
+                        <!-- Manual Entry Section -->
+                        <TextBlock Text="Enter Employee Details:" FontSize="14" FontWeight="Medium" 
+                                   Foreground="#555" Margin="0,0,0,12"/>
+                        
+                        <TextBox Text="{Binding NewLastName, UpdateSourceTrigger=PropertyChanged}"
+                                 materialDesign:HintAssist.Hint="Last Name"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                 FontSize="16" Margin="0,0,0,12"
+                                 CharacterCasing="Upper"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding NewFirstName, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="First Name"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     FontSize="16"
+                                     CharacterCasing="Upper"/>
+                            <TextBox Grid.Column="2"
+                                     Text="{Binding NewMiddleInitial, UpdateSourceTrigger=PropertyChanged}"
+                                     materialDesign:HintAssist.Hint="M.I."
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     FontSize="16" MaxLength="1"
+                                     CharacterCasing="Upper"/>
+                        </Grid>
+                        <TextBlock Text="Format: LASTNAME, FIRSTNAME M." FontSize="11" 
+                                   Foreground="#888" Margin="0,-10,0,12"/>
+                        
+                        <!-- Add To Selection -->
+                        <TextBlock Text="Add To:" FontSize="14" FontWeight="Medium" 
+                                   Foreground="#555" Margin="0,0,0,8"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <RadioButton Content="HQ Department" 
+                                         IsChecked="{Binding IsAddToHQ}"
+                                         GroupName="AddToGroup"
+                                         FontSize="14" Margin="0,0,24,0"
+                                         Style="{StaticResource MaterialDesignRadioButton}"/>
+                            <RadioButton Content="Branch Area" 
+                                         IsChecked="{Binding IsAddToBranch}"
+                                         GroupName="AddToGroup"
+                                         FontSize="14"
+                                         Style="{StaticResource MaterialDesignRadioButton}"/>
+                        </StackPanel>
+                        
+                        <!-- Department dropdown (for HQ) -->
+                        <ComboBox ItemsSource="{Binding Departments}"
+                                  SelectedItem="{Binding SelectedDepartment}"
+                                  DisplayMemberPath="DepartmentName"
+                                  materialDesign:HintAssist.Hint="Department"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                  FontSize="16" Margin="0,0,0,16"
+                                  Visibility="{Binding IsAddToHQ, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        
+                        <!-- Area dropdown (for Branch) -->
+                        <ComboBox ItemsSource="{Binding AreaOptions}"
+                                  SelectedItem="{Binding NewEmployeeArea}"
+                                  materialDesign:HintAssist.Hint="Area"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}"
+                                  FontSize="16" Margin="0,0,0,16"
+                                  Visibility="{Binding IsAddToBranch, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        
+                        <DatePicker SelectedDate="{Binding NewHireDate}"
+                                    materialDesign:HintAssist.Hint="Date Hired"
+                                    Style="{StaticResource MaterialDesignOutlinedDatePicker}"
+                                    FontSize="16" Margin="0,0,0,20"/>
+                        
+                        <!-- Action Buttons -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancel" 
+                                    Command="{Binding CloseAddDialogCommand}"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    FontSize="14" Foreground="#666" Margin="0,0,8,0"/>
+                            <Button Content="Add Employee" 
+                                    Command="{Binding AddEmployeeCommand}"
+                                    Background="#1B5E20" Foreground="White" BorderBrush="#1B5E20"
+                                    FontSize="14" Padding="20,8">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}"/>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </materialDesign:DialogHost.DialogContent>
+        </materialDesign:DialogHost>
+
+        <!-- Confirm Dialog -->
+        <materialDesign:DialogHost IsOpen="{Binding IsConfirmDialogOpen}" CloseOnClickAway="False">
+            <materialDesign:DialogHost.DialogContent>
+                <Border Background="White" CornerRadius="12" Padding="32" MinWidth="420">
+                    <StackPanel>
+                        <TextBlock Text="Mark Evaluation Complete" FontSize="22" FontWeight="SemiBold" 
+                                   Foreground="#333" Margin="0,0,0,16"/>
+                        <TextBlock Text="{Binding ConfirmDialogMessage}" TextWrapping="Wrap" 
+                                   FontSize="16" Foreground="#444" Margin="0,0,0,24"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancel" 
+                                    Command="{Binding CancelMarkAsDoneCommand}"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    FontSize="14" Foreground="#666" Margin="0,0,8,0"/>
+                            <Button Content="Confirm" 
+                                    Command="{Binding ConfirmMarkAsDoneCommand}"
+                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                    FontSize="14" Background="#1B5E20" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </materialDesign:DialogHost.DialogContent>
+        </materialDesign:DialogHost>
+
+        <!-- Delete Confirmation Dialog -->
+        <materialDesign:DialogHost IsOpen="{Binding IsDeleteDialogOpen}" CloseOnClickAway="False">
+            <materialDesign:DialogHost.DialogContent>
+                <Border Background="White" CornerRadius="12" Padding="32" MinWidth="420">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <materialDesign:PackIcon Kind="AlertCircle" Width="28" Height="28" 
+                                                     Foreground="#F44336" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock Text="Delete Employee?" FontSize="22" FontWeight="SemiBold" 
+                                       Foreground="#F44336" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Are you sure you want to delete this employee? This action cannot be undone." 
+                                   TextWrapping="Wrap" FontSize="16" Foreground="#444" Margin="0,0,0,24"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancel" 
+                                    Command="{Binding CancelDeleteEmployeeCommand}"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    FontSize="14" Foreground="#666" Margin="0,0,8,0"/>
+                            <Button Content="Delete" 
+                                    Command="{Binding ConfirmDeleteEmployeeCommand}"
+                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                    FontSize="14" Background="#F44336" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </materialDesign:DialogHost.DialogContent>
+        </materialDesign:DialogHost>
+
+        <!-- Alert Dialog -->
+        <materialDesign:DialogHost IsOpen="{Binding IsAlertDialogOpen}" CloseOnClickAway="True">
+            <materialDesign:DialogHost.DialogContent>
+                <Border Background="White" CornerRadius="12" Padding="32" MinWidth="350" MaxWidth="450">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <materialDesign:PackIcon Kind="AlertCircleOutline" Width="32" Height="32" 
+                                                     Foreground="#FF9800" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock Text="Alert" FontSize="22" FontWeight="SemiBold" 
+                                       Foreground="#333" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding AlertMessage}" 
+                                   TextWrapping="Wrap" FontSize="16" Foreground="#444" Margin="0,0,0,24"/>
+                        <Button Content="OK" 
+                                Command="{Binding CloseAlertDialogCommand}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Background="#1B5E20" Foreground="White"
+                                FontSize="14" Padding="24,8"
+                                HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+            </materialDesign:DialogHost.DialogContent>
+        </materialDesign:DialogHost>
+
+        <!-- Overdue Reminder Dialog -->
+        <materialDesign:DialogHost IsOpen="{Binding IsReminderDialogOpen}" CloseOnClickAway="False">
+            <materialDesign:DialogHost.DialogContent>
+                <Border CornerRadius="16" MinWidth="480" MaxWidth="600"
+                        Background="White" ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Dark Red Header -->
+                        <Border Grid.Row="0" Padding="28,22,28,18">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#7F1D1D" Offset="0"/>
+                                    <GradientStop Color="#991B1B" Offset="0.5"/>
+                                    <GradientStop Color="#B91C1C" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Background="#40FFFFFF" CornerRadius="12" Width="48" Height="48" 
+                                        VerticalAlignment="Center" Margin="0,0,16,0">
+                                    <materialDesign:PackIcon Kind="BellAlertOutline" Width="26" Height="26" 
+                                                             Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="Evaluation Reminder" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                                    <TextBlock Foreground="#E8CCCC" FontSize="13" Margin="0,3,0,0">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0} employee(s) need immediate evaluation">
+                                                <Binding Path="OverdueCount"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Employee List -->
+                        <ScrollViewer Grid.Row="1" MaxHeight="320" VerticalScrollBarVisibility="Auto"
+                                      Padding="16,12,16,8">
+                            <ItemsControl ItemsSource="{Binding OverdueItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FEF2F2" CornerRadius="10" Padding="14,12" Margin="0,0,0,8"
+                                                BorderBrush="#FECACA" BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Background="#7F1D1D" CornerRadius="8" Width="36" Height="36" 
+                                                        VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <materialDesign:PackIcon Kind="AccountAlertOutline" Width="20" Height="20"
+                                                                             Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding EmployeeName}" FontSize="14" FontWeight="SemiBold" 
+                                                               Foreground="#1C1917"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                        <TextBlock Text="{Binding EvalType}" FontSize="12" Foreground="#7F1D1D" FontWeight="Medium"/>
+                                                        <TextBlock Text=" · " FontSize="12" Foreground="#A8A29E"/>
+                                                        <TextBlock Text="{Binding OverdueText}" FontSize="12" Foreground="#B91C1C" FontWeight="Bold"/>
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Location}" FontSize="11" Foreground="#78716C" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <!-- Footer -->
+                        <Border Grid.Row="2" Padding="20,12,20,20" Background="#FAFAFA"
+                                BorderBrush="#F0F0F0" BorderThickness="0,1,0,0">
+                            <Button Command="{Binding CloseReminderDialogCommand}"
+                                    HorizontalAlignment="Center"
+                                    Height="40" Padding="32,0"
+                                    Cursor="Hand"
+                                    BorderThickness="0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+                                        <Setter Property="Background">
+                                            <Setter.Value>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#7F1D1D" Offset="0"/>
+                                                    <GradientStop Color="#991B1B" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="FontSize" Value="14"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="8"/>
+                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                        <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp2"/>
+                                    </Style>
+                                </Button.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="CheckCircleOutline" Width="18" Height="18" 
+                                                             VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Understood" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Border>
+                    </Grid>
+                </Border>
+            </materialDesign:DialogHost.DialogContent>
+        </materialDesign:DialogHost>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="3" Background="#80FFFFFF" 
+                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Style="{StaticResource MaterialDesignCircularProgressBar}"
+                             Width="50" Height="50" Foreground="#1B5E20"/>
+                <TextBlock Text="Loading..." Margin="0,16,0,0" FontSize="14" Foreground="#666"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

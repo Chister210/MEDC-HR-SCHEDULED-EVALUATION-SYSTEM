@@ -1,0 +1,21 @@
+<Window x:Class="MEDC_HR_SCHEDULED_EVALUATION_SYSTEM.Views.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:usercontrols="clr-namespace:MEDC_HR_SCHEDULED_EVALUATION_SYSTEM.Views.UserControls"
+        mc:Ignorable="d"
+        Title="MEDC HR - Employee Evaluation Tracker" 
+        Height="900" Width="1400"
+        MinHeight="700" MinWidth="1200"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Icon="/Assets/Images/MEDC LOGO.png"
+        Background="#F5F7FA">
+    
+    <Grid>
+        <!-- Main Content - Evaluation Tracker -->
+        <usercontrols:EvaluationTrackerView/>
+    </Grid>
+</Window>
